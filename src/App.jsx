@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -18,13 +18,14 @@ import {
 import { SearchBar } from './components/SearchBar';
 import { SentimentGauge } from './components/SentimentGauge';
 import { NewsFeed } from './components/NewsFeed';
-import { AIChat } from './components/AIChat';
-import { TrendChart } from './components/TrendChart';
 import { ModelLoader } from './components/ModelLoader';
 import { SkeletonGauge, SkeletonText } from './components/SkeletonLoaders';
 
+const AIChat = lazy(() => import('./components/AIChat').then(module => ({ default: module.AIChat })));
+const TrendChart = lazy(() => import('./components/TrendChart').then(module => ({ default: module.TrendChart })));
+
 import { fetchAllSources } from './utils/fetcher';
-import { initEngine, streamCompletion, isEngineReady } from './utils/engine';
+import { initEngine, streamCompletion, isEngineReady, MODEL_NAME } from './utils/engine';
 import { saveSentiment } from './utils/storage';
 
 // ─── Sentiment parser ────────────────────────────────────────────────
@@ -97,6 +98,10 @@ export default function App() {
 
   // ── Load WebLLM on mount ─────────────────────────────────────────
   useEffect(() => {
+    if (window.isSecureContext === false && window.location.hostname !== 'localhost') {
+      setError('WebGPU and other modern APIs require a Secure Context (HTTPS) to work correctly. Mobile Safari will not enable WebGPU over plain HTTP.');
+      return;
+    }
     setModelLoading(true);
     initEngine((prog) => {
       setModelProgress(prog);
@@ -108,7 +113,7 @@ export default function App() {
       .catch((e) => {
         console.error('Engine init failed:', e);
         setModelLoading(false);
-        setError('WebGPU not supported or model failed to load. Chat requires a WebGPU-capable browser.');
+        setError(`AI Engine error: ${e.message || 'Unknown error'}. Make sure your browser supports WebGPU.`);
       });
   }, []);
 
@@ -133,10 +138,17 @@ export default function App() {
         return;
       }
 
-      // AI analysis
+      // AI analysis - auto recovery
       if (!isEngineReady()) {
-        setError('AI model not yet loaded. Please wait for the model to finish loading.');
-        return;
+        setModelLoading(true);
+        try {
+          await initEngine((prog) => setModelProgress(prog));
+          setModelLoading(false);
+        } catch (e) {
+          setModelLoading(false);
+          setError(`Could not recover AI Engine: ${e.message}`);
+          return;
+        }
       }
 
       setAnalysisLoading(true);
@@ -351,7 +363,9 @@ export default function App() {
                   <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sentiment Trend</span>
                   {ticker && <span className="ml-auto font-mono text-xs text-emerald-400">{ticker}</span>}
                 </div>
-                <TrendChart ticker={ticker} refreshKey={chartRefreshKey} />
+                <Suspense fallback={<div className="h-40 bg-white/5 animate-pulse rounded-xl" />}>
+                  <TrendChart ticker={ticker} refreshKey={chartRefreshKey} />
+                </Suspense>
               </div>
 
               {/* Stats card */}
@@ -377,7 +391,7 @@ export default function App() {
                     },
                     {
                       label: 'AI Model',
-                      value: 'Phi-3.5-mini · Local WebGPU',
+                      value: `${MODEL_NAME} · Local WebGPU`,
                     },
                     {
                       label: 'Privacy',
@@ -399,7 +413,9 @@ export default function App() {
         {activeTab === 'chat' && (
           <div className="max-w-2xl mx-auto">
             <div className="glass-card p-6 min-h-[580px] flex flex-col">
-              <AIChat contextText={contextText} ticker={ticker} engineReady={engineReady} />
+              <Suspense fallback={<div className="flex-1 flex items-center justify-center text-slate-500 text-sm">Loading AI Chat...</div>}>
+                <AIChat contextText={contextText} ticker={ticker} engineReady={engineReady} />
+              </Suspense>
             </div>
           </div>
         )}
@@ -414,7 +430,9 @@ export default function App() {
                 {ticker && <span className="ml-auto font-mono text-sm font-bold text-emerald-400">{ticker}</span>}
               </div>
               {ticker ? (
-                <TrendChart ticker={ticker} refreshKey={chartRefreshKey} />
+                <Suspense fallback={<div className="h-64 bg-white/5 animate-pulse rounded-xl" />}>
+                  <TrendChart ticker={ticker} refreshKey={chartRefreshKey} />
+                </Suspense>
               ) : (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
                   <TrendingUp size={36} className="text-slate-700 mb-3" />

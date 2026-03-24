@@ -133,10 +133,11 @@ export async function fetchAllSources(query) {
 
   const articles = [...wsb, ...investing, ...hn, ...gnews, ...cg];
 
-  // Build context text, truncated to ~3000 tokens (~12000 chars)
+  // Build context text, truncated to save memory
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   let contextText = `Latest news and discussions about "${query}":\n\n`;
   let charCount = contextText.length;
-  const limit = 12000;
+  const limit = isMobile ? 3500 : 12000; // Much smaller for mobile to save KV cache RAM
 
   for (const art of articles) {
     const entry = `[${art.source}] ${art.title}${art.text ? ' — ' + art.text : ''}\n`;

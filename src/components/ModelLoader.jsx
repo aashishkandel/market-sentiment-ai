@@ -39,7 +39,7 @@ export function ModelLoader({ progress, text, visible }) {
           />
         </div>
         <p className="text-xs text-slate-600 mt-2 text-center">
-          Phi-3.5-mini runs locally · No data sent to servers
+          Local LLM runs entirely on your device
         </p>
       </motion.div>
     </motion.div>

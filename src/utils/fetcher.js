@@ -148,3 +148,37 @@ export async function fetchAllSources(query) {
 
   return { articles, contextText };
 }
+
+/**
+ * Fetch top market prices for the ticker tape
+ */
+export async function fetchMarketPrices() {
+  try {
+    const ids = 'bitcoin,ethereum,solana,dogecoin,cardano,ripple,polkadot';
+    const res = await fetch(
+      `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+    if (!res.ok) throw new Error('API down');
+    const data = await res.json();
+    
+    const mapping = {
+      bitcoin: 'BTC',
+      ethereum: 'ETH',
+      solana: 'SOL',
+      dogecoin: 'DOGE',
+      cardano: 'ADA',
+      ripple: 'XRP',
+      polkadot: 'DOT'
+    };
+
+    return Object.entries(data).map(([id, val]) => ({
+      s: mapping[id] || id.toUpperCase(),
+      p: `$${val.usd.toLocaleString()}`,
+      d: `${val.usd_24h_change >= 0 ? '+' : ''}${val.usd_24h_change.toFixed(2)}%`
+    }));
+  } catch (e) {
+    console.warn('[MarketPrices] fetch failed:', e.message);
+    return [];
+  }
+}

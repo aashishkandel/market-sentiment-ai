@@ -1,44 +1,55 @@
 const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-export const MODEL_ID = isMobile 
-  ? 'Qwen2-0.5B-Instruct-q4f16_1-MLC' 
-  : 'Phi-3.5-mini-instruct-q4f16_1-MLC';
+export const MODEL_ID = true
+  ? 'Qwen2-0.5B-Instruct-q4f16_1-MLC'
+  : 'Phi-3.5-mini-instruct-q4f16_1-MLC'; //TODO: change this later
 
 export const MODEL_NAME = isMobile ? 'Qwen2-0.5B' : 'Phi-3.5-mini';
 
 let engine = null;
 let loadingPromise = null;
-let isDisposed = false;
+let errorOccurred = false;
 
 /**
  * Initialize the WebLLM engine with progress callback
  * @param {function} onProgress - ({ progress, text }) => void
  */
 export async function initEngine(onProgress) {
-  if (engine && !isDisposed) return engine;
+  if (engine && !errorOccurred) return engine;
   if (loadingPromise) return loadingPromise;
 
   if (!navigator.gpu) {
-    throw new Error('WebGPU is not available in your browser. If you are on iOS Safari, enable "WebGPU" in Settings > Safari > Advanced > Experimental Features.');
+    throw new Error('WebGPU is not available. Please enable it in Safari > Advanced > Experimental Features.');
   }
 
   const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
 
-  loadingPromise = CreateMLCEngine(MODEL_ID, {
-    initProgressCallback: (report) => {
-      onProgress?.({
-        progress: report.progress,
-        text: report.text,
+  loadingPromise = (async () => {
+    try {
+      if (engine) {
+        console.log('Unloading previous engine...');
+        await engine.unload();
+      }
+
+      const newEngine = await CreateMLCEngine(MODEL_ID, {
+        initProgressCallback: (report) => {
+          onProgress?.({
+            progress: report.progress,
+            text: report.text,
+          });
+        },
       });
-    },
-  }).then(e => {
-    engine = e;
-    loadingPromise = null;
-    isDisposed = false;
-    return e;
-  }).catch(err => {
-    loadingPromise = null;
-    throw err;
-  });
+
+      engine = newEngine;
+      errorOccurred = false;
+      return engine;
+    } catch (err) {
+      errorOccurred = true;
+      engine = null;
+      throw err;
+    } finally {
+      loadingPromise = null;
+    }
+  })();
 
   return loadingPromise;
 }
@@ -50,7 +61,7 @@ export async function initEngine(onProgress) {
  * @returns {Promise<string>} - full response
  */
 export async function streamCompletion(messages, onChunk) {
-  if (!engine || isDisposed) throw new Error('Engine not initialized or has been disposed');
+  if (!engine || errorOccurred) throw new Error('Engine not ready. Please try again.');
 
   try {
     const chunks = await engine.chat.completions.create({
@@ -68,10 +79,16 @@ export async function streamCompletion(messages, onChunk) {
     }
     return full;
   } catch (err) {
-    if (err.message?.includes('already been disposed') || err.message?.includes('context lost')) {
-      isDisposed = true;
-      engine = null;
-      throw new Error('AI engine was suspended by system. Please try searching again to re-initialize.');
+    const msg = err.message || '';
+    if (
+      msg.includes('disposed') ||
+      msg.includes('deleted') ||
+      msg.includes('Tokenizer') ||
+      msg.includes('context lost')
+    ) {
+      errorOccurred = true;
+      console.warn('Recoverable Engine Error detected:', msg);
+      throw new Error('AI connection was suspended. Please click "Analyze" again to re-connect.');
     }
     throw err;
   }
@@ -91,7 +108,7 @@ export async function runCompletion(messages) {
 }
 
 export function isEngineReady() {
-  return engine !== null && !isDisposed;
+  return engine !== null && !errorOccurred && !loadingPromise;
 }
 
 export function resetEngine() {

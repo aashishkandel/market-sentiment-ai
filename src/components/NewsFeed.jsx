@@ -1,130 +1,109 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ExternalLink, ChevronDown, ChevronUp, TrendingUp, MessageSquare, Globe } from 'lucide-react';
+import { MessageSquare, Zap, TrendingUp, AlertCircle, Share2, MoreHorizontal, MessageCircle, Heart } from 'lucide-react';
 
 const SOURCE_CONFIG = {
-  'Reddit WSB': { color: '#ff4500', icon: '🎯', short: 'WSB' },
-  'Reddit Investing': { color: '#ff6314', icon: '📈', short: 'r/invest' },
-  'Hacker News': { color: '#ff6600', icon: '⚡', short: 'HN' },
-  'Google News': { color: '#4285f4', icon: '🌐', short: 'GNews' },
-  'CoinGecko Trending': { color: '#8dc63f', icon: '🦎', short: 'CG' },
+  'Reddit WSB': { color: '#ef4444', icon: '🎯', label: 'Reddit Alpha' },
+  'Reddit Investing': { color: '#f97316', icon: '📈', label: 'Reddit Investing' },
+  'Hacker News': { color: '#f59e0b', icon: '⚡', label: 'Hacker News' },
+  'Google News': { color: '#3b82f6', icon: '🌐', label: 'Global News' },
+  'CoinGecko Trending': { color: '#10b981', icon: '🦎', label: 'Crypto Pulse' },
+  'Twitter': { color: '#0ea5e9', icon: '🐦', label: 'Twitter Alpha' },
 };
 
-function SourceBadge({ source }) {
-  const cfg = SOURCE_CONFIG[source] || { color: '#94a3b8', icon: '📰', short: '?' };
-  return (
-    <span
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold"
-      style={{
-        background: `${cfg.color}18`,
-        color: cfg.color,
-        border: `1px solid ${cfg.color}35`,
-      }}
-    >
-      <span>{cfg.icon}</span>
-      {cfg.short}
-    </span>
-  );
-}
-
 function NewsItem({ article, index }) {
-  const [expanded, setExpanded] = useState(false);
+  const cfg = SOURCE_CONFIG[article.source] || { color: 'var(--text-dim)', icon: '📰', label: article.source };
+
   return (
     <motion.div
-      className="glass-card p-4 hover:border-white/10 transition-colors cursor-pointer group"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04 }}
-      onClick={() => setExpanded((v) => !v)}
+      transition={{ delay: index * 0.05 }}
+      className="bg-[var(--bg-surface-lowest)] rounded-[2rem] p-6 mb-4 shadow-lg border border-[var(--text-main)]/5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-            <SourceBadge source={article.source} />
-            {article.time && (
-              <span className="text-xs text-slate-500">{article.time}</span>
-            )}
-            {article.score != null && (
-              <span className="text-xs text-slate-500">↑ {article.score}</span>
-            )}
-          </div>
-          <p className="text-sm font-medium text-slate-200 leading-snug line-clamp-2 group-hover:text-white transition-colors">
-            {article.title}
-          </p>
-        </div>
-        <div className="flex items-center gap-1 shrink-0">
-          {article.url && (
-            <a
-              href={article.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="p-1 rounded-lg hover:bg-white/5 text-slate-500 hover:text-slate-300 transition-colors"
+      <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <div
+              className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white flex items-center gap-1.5"
+              style={{ backgroundColor: cfg.color }}
             >
-              <ExternalLink size={13} />
-            </a>
-          )}
-          <button className="p-1 rounded-lg hover:bg-white/5 text-slate-500 hover:text-slate-300 transition-colors">
-            {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-          </button>
+              <span>{cfg.icon}</span>
+              {cfg.label}
+            </div>
+            <span className="text-[11px] font-medium text-[var(--text-dim)] opacity-60">
+              • {article.time || '2m ago'}
+            </span>
+          </div>
+        </div>
+
+      <h3 className="text-xl font-bold tracking-tight mb-3 text-[var(--text-main)] leading-tight">
+        {article.title}
+      </h3>
+
+      <p className="text-[13px] text-[var(--text-dim)] leading-relaxed mb-6 line-clamp-2 opacity-80">
+        {article.text || "Scanning real-time intelligence for high-conviction signals and sentiment shifts."}
+      </p>
+
+      <div className="flex items-center gap-6 pt-4 border-t border-[var(--text-main)]/5">
+        <div className="flex items-center gap-1.5 text-[var(--text-dim)] opacity-40">
+          <Heart size={16} />
+          <span className="text-xs font-bold">1.2k</span>
+        </div>
+        <div className="flex items-center gap-1.5 text-[var(--text-dim)] opacity-40">
+          <MessageCircle size={16} />
+          <span className="text-xs font-bold">428</span>
         </div>
       </div>
-      <AnimatePresence>
-        {expanded && article.text && (
-          <motion.p
-            className="text-xs text-slate-400 mt-2 leading-relaxed border-t border-white/5 pt-2"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-          >
-            {article.text}
-          </motion.p>
-        )}
-      </AnimatePresence>
     </motion.div>
   );
 }
 
 export function NewsFeed({ articles, loading }) {
   const [filter, setFilter] = useState('All');
-  const sources = ['All', ...new Set(articles.map((a) => a.source))];
-  const filtered = filter === 'All' ? articles : articles.filter((a) => a.source === filter);
+
+  const sources = useMemo(() => ['All', ...new Set(articles.map(a => a.source))], [articles]);
+
+  const filteredArticles = useMemo(() => {
+    if (filter === 'All') return articles;
+    return articles.filter(a => a.source === filter);
+  }, [articles, filter]);
+
+  if (loading) return (
+    <div className="space-y-4 pt-4">
+      {[1, 2, 3].map(i => (
+        <div key={i} className="h-48 w-full bg-[var(--bg-surface-low)] rounded-[2rem] animate-pulse border border-[var(--text-main)]/5" />
+      ))}
+    </div>
+  );
 
   return (
-    <div className="space-y-3">
-      {/* Filter pills */}
-      <div className="flex gap-2 flex-wrap">
-        {sources.map((s) => (
+    <div className="flex flex-col">
+      {/* Source Filters */}
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-4 mb-2 -mx-4 px-4">
+        {sources.map(s => (
           <button
             key={s}
             onClick={() => setFilter(s)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-              filter === s
-                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
-                : 'bg-white/5 text-slate-400 border border-white/5 hover:bg-white/10'
-            }`}
+            className={`px-4 py-2 rounded-full text-[11px] font-black uppercase tracking-widest whitespace-nowrap transition-all border
+              ${filter === s
+                ? 'bg-[var(--text-main)] text-[var(--bg-surface-lowest)] border-[var(--text-main)] shadow-lg'
+                : 'bg-[var(--bg-surface-low)] text-[var(--text-dim)] border-transparent hover:bg-[var(--overlay)]'}`}
           >
-            {s}
+            {s === 'All' ? 'All Sources' : s.replace('Reddit ', '')}
           </button>
         ))}
       </div>
-      {/* Items */}
-      <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-        {loading
-          ? Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="glass-card p-4 space-y-2">
-                <div className="skeleton h-3 w-20 rounded" />
-                <div className="skeleton h-4 w-full rounded" />
-                <div className="skeleton h-3 w-3/4 rounded" />
-              </div>
-            ))
-          : filtered.length === 0
-          ? (
-            <div className="text-center py-10 text-slate-500 text-sm">
-              No articles found for this source.
-            </div>
-          )
-          : filtered.map((art, i) => <NewsItem key={i} article={art} index={i} />)}
+
+      <div className="space-y-1">
+        {filteredArticles.slice(0, 15).map((art, i) => (
+          <NewsItem key={i} article={art} index={i} />
+        ))}
+        {filteredArticles.length === 0 && (
+          <div className="py-20 text-center opacity-30">
+            <Zap size={40} className="mx-auto mb-3 text-[var(--text-dim)]" />
+            <p className="text-xs font-black uppercase tracking-widest text-[var(--text-dim)]">No signals found for this source</p>
+          </div>
+        )}
       </div>
     </div>
   );

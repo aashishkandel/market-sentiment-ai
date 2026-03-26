@@ -17,10 +17,9 @@ export function SkeletonCard() {
 
 export function SkeletonGauge() {
   return (
-    <div className="glass-card p-6 flex flex-col items-center space-y-4">
-      <SkeletonBlock className="h-5 w-32" />
-      <div className="skeleton w-48 h-48 rounded-full" />
-      <SkeletonBlock className="h-8 w-24" />
+    <div className="flex flex-col items-center space-y-4">
+      <div className="skeleton w-40 h-40 rounded-full" />
+      <SkeletonBlock className="h-4 w-24 opacity-20" />
     </div>
   );
 }

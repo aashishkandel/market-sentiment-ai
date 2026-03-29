@@ -20,7 +20,7 @@ export function WelcomeScreen({ hasStarted, modelProgress, onStart }) {
         <div className="welcome-icon w-[72px] h-[72px] mb-6">
           <Leaf size={34} />
         </div>
-        <h1 className="text-display-lg text-[var(--primary)] mb-2">Market Vibe</h1>
+        <h1 className="text-display-lg text-[var(--primary)] mb-2">Market Sentiment AI</h1>
         <p className="text-[var(--text-dim)] text-sm font-medium mb-10 opacity-70">
           Real-time social sentiment, powered locally.
         </p>

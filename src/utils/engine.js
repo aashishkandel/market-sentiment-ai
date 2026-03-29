@@ -1,13 +1,19 @@
 export function getRecommendedModel() {
-  const ramInfo = !!navigator.deviceMemory ? navigator.deviceMemory : null;
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const ramInfo = navigator.deviceMemory ? navigator.deviceMemory : null;
+
+  if (isMobile) {
+    if (ramInfo && ramInfo >= 8) return 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
+    return 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+  }
+
   if (ramInfo) {
     if (ramInfo >= 8) return 'Llama-3.2-3B-Instruct-q4f16_1-MLC';
     if (ramInfo >= 4) return 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
     return 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
   }
   
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  return isMobile ? 'Llama-3.2-1B-Instruct-q4f16_1-MLC' : 'Llama-3.2-3B-Instruct-q4f16_1-MLC';
+  return 'Llama-3.2-3B-Instruct-q4f16_1-MLC';
 }
 
 export const MODEL_ID = getRecommendedModel();
@@ -31,6 +37,8 @@ export async function initEngine(onProgress) {
 
   const { CreateMLCEngine } = await import('@mlc-ai/web-llm');
 
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
   loadingPromise = (async () => {
     try {
       if (engine) {
@@ -38,14 +46,18 @@ export async function initEngine(onProgress) {
         await engine.unload();
       }
 
-      const newEngine = await CreateMLCEngine(MODEL_ID, {
-        initProgressCallback: (report) => {
-          onProgress?.({
-            progress: report.progress,
-            text: report.text,
-          });
+      const newEngine = await CreateMLCEngine(
+        MODEL_ID, 
+        {
+          initProgressCallback: (report) => {
+            onProgress?.({
+              progress: report.progress,
+              text: report.text,
+            });
+          },
         },
-      });
+        isMobile ? { context_window_size: 2048 } : undefined
+      );
 
       engine = newEngine;
       errorOccurred = false;
@@ -71,12 +83,14 @@ export async function initEngine(onProgress) {
 export async function streamCompletion(messages, onChunk) {
   if (!engine || errorOccurred) throw new Error('Engine not ready. Please try again.');
 
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
   try {
     const chunks = await engine.chat.completions.create({
       messages,
       stream: true,
       temperature: 0.7,
-      max_tokens: 1024,
+      max_tokens: isMobile ? 512 : 1024,
     });
 
     let full = '';

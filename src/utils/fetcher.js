@@ -93,31 +93,6 @@ async function fetchGoogleNews(query) {
   }
 }
 
-async function fetchYahooFinance(query) {
-  try {
-    const url = `https://finance.yahoo.com/rss/headline?s=${encodeURIComponent(query)}`;
-    const res = await fetch(encode(url), { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const xml = await res.text();
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(xml, 'application/xml');
-    const items = Array.from(doc.querySelectorAll('item')).slice(0, 8);
-    return items.map((item) => ({
-      source: 'Yahoo Finance',
-      title: item.querySelector('title')?.textContent || '',
-      text: (item.querySelector('description')?.textContent || '').replace(/<[^>]*>/g, '').slice(0, 250),
-      score: null,
-      url: item.querySelector('link')?.textContent || '',
-      time: item.querySelector('pubDate')?.textContent
-        ? new Date(item.querySelector('pubDate').textContent).toLocaleDateString()
-        : '',
-    }));
-  } catch (e) {
-    console.warn('[Yahoo Finance] fetch failed:', e.message);
-    return [];
-  }
-}
-
 async function fetchCoinGeckoNews() {
   // Crypto-specific: CoinGecko has a free public status API; fallback for crypto tokens
   try {
@@ -148,22 +123,21 @@ async function fetchCoinGeckoNews() {
  * @returns {Promise<{ articles: Array, contextText: string }>}
  */
 export async function fetchAllSources(query) {
-  const [wsb, investing, hn, gnews, yf, cg] = await Promise.all([
+  const [wsb, investing, hn, gnews, cg] = await Promise.all([
     fetchRedditWSB(query),
     fetchRedditInvesting(query),
     fetchHackerNews(query),
     fetchGoogleNews(query),
-    fetchYahooFinance(query),
     fetchCoinGeckoNews(),
   ]);
 
-  const articles = [...wsb, ...investing, ...hn, ...gnews, ...yf, ...cg];
+  const articles = [...wsb, ...investing, ...hn, ...gnews, ...cg];
 
   // Build context text, truncated to save memory
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   let contextText = `Latest news and discussions about "${query}":\n\n`;
   let charCount = contextText.length;
-  const limit = isMobile ? 3500 : 12000; // Much smaller for mobile to save KV cache RAM
+  const limit = isMobile ? 1800 : 12000; // Reduced heavily for mobile to prevent WebWorker OOM kills
 
   for (const art of articles) {
     const entry = `[${art.source}] ${art.title}${art.text ? ' — ' + art.text : ''}\n`;

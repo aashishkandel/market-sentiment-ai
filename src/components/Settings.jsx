@@ -1,8 +1,8 @@
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { 
-  Palette, RefreshCcw, Shield, Zap, Info, Check, 
-  Moon, Sun, Monitor, Database, Trash2, 
+import {
+  Palette, RefreshCcw, Shield, Zap, Info, Check,
+  Moon, Sun, Monitor, Database, Trash2,
   AlertTriangle, ChevronRight, Activity, Globe
 } from 'lucide-react';
 
@@ -29,9 +29,9 @@ export function Settings({ currentTheme, onThemeChange, currentAccent, onAccentC
   };
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }} 
-      animate={{ opacity: 1, y: 0 }} 
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
       className="space-y-6 pb-28 px-1"
     >
       <header className="pt-2 mb-8">
@@ -62,7 +62,7 @@ export function Settings({ currentTheme, onThemeChange, currentAccent, onAccentC
                   ${active ? 'text-[var(--text-main)] shadow-sm' : 'text-[var(--text-dim)] opacity-50 hover:opacity-80'}`}
               >
                 {active && (
-                  <motion.div 
+                  <motion.div
                     layoutId="theme-pill"
                     className="absolute inset-0 bg-[var(--bg-surface-low)] rounded-xl border border-[var(--glass-border)]"
                     style={{ zIndex: -1 }}
@@ -87,10 +87,10 @@ export function Settings({ currentTheme, onThemeChange, currentAccent, onAccentC
                   onClick={() => onAccentChange(acc.id)}
                   className={`group relative flex flex-col items-center gap-2 transition-all`}
                 >
-                  <div 
+                  <div
                     className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300
                       ${active ? 'scale-110 shadow-lg' : 'hover:scale-105 opacity-60 hover:opacity-100'}`}
-                    style={{ 
+                    style={{
                       backgroundColor: acc.color,
                       boxShadow: active ? `0 0 20px -5px ${acc.color}` : 'none'
                     }}
@@ -149,7 +149,7 @@ export function Settings({ currentTheme, onThemeChange, currentAccent, onAccentC
         <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity pointer-events-none">
           <AlertTriangle size={120} />
         </div>
-        
+
         <div className="flex items-center gap-2 mb-4">
           <Shield size={14} className="text-red-500" />
           <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-red-500">Hazard Zone</h2>
@@ -159,7 +159,7 @@ export function Settings({ currentTheme, onThemeChange, currentAccent, onAccentC
           Performing a hard reset will purge all locally stored market intelligence and configuration.
         </p>
 
-        <button 
+        <button
           onClick={handleHardReset}
           className="w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-500 text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-red-500/20 active:scale-[0.98] transition-all hover:brightness-110"
         >
@@ -181,7 +181,7 @@ export function Settings({ currentTheme, onThemeChange, currentAccent, onAccentC
           {[
             { name: 'Equity Pulse (US)', status: 'Active', color: 'emerald' },
             { name: 'Crypto Intelligence', status: 'Active', color: 'emerald' },
-            { name: 'Social Sentiment', status: 'Paused', color: 'purple' },
+            { name: 'Market Sentiment', status: 'Paused', color: 'purple' },
           ].map(m => (
             <div key={m.name} className="flex items-center justify-between px-3 py-3 rounded-2xl bg-[var(--bg-main)]/50 border border-[var(--glass-border)]">
               <span className="text-[11px] font-bold text-[var(--text-main)] opacity-80">{m.name}</span>

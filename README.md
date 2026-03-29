@@ -103,7 +103,7 @@ This generates a highly optimized `dist/` folder. The application intelligently 
 
 ## 🛡 Disclaimer
 
-*The sentiment analysis provided by Market Sentiment AI is for educational and entertainment purposes only. The application relies entirely on aggregating public social sentiment and open-source generative AI modeling. It does not constitute financial advice. Always do your own research before trading stocks or cryptocurrencies.*
+*The sentiment analysis provided by Market Sentiment AI is for educational and entertainment purposes only. The application relies entirely on aggregating public social market sentiment and open-source generative AI modeling. It does not constitute financial advice. Always do your own research before trading stocks or cryptocurrencies.*
 
 ---
 

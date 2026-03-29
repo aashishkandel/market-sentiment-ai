@@ -19,10 +19,10 @@ async function fetchRedditContext(query) {
   for (const sub of subs) {
     try {
       const url = `https://www.reddit.com/r/${sub}/search.json?q=${encodeURIComponent(query)}&sort=hot&limit=5&t=week`;
-      const res = await fetch(CORS_PROXY + encodeURIComponent(url), { 
+      const res = await fetch(CORS_PROXY + encodeURIComponent(url), {
         method: 'GET',
         headers: { 'Accept': 'application/json' },
-        signal: AbortSignal.timeout(6000) 
+        signal: AbortSignal.timeout(6000)
       });
       if (!res.ok) continue;
       const data = await res.json();
@@ -43,7 +43,7 @@ async function fetchRedditContext(query) {
 
 function ChatMessage({ msg }) {
   const isUser = msg.role === 'user';
-  
+
   if (isUser) {
     return (
       <motion.div
@@ -76,19 +76,19 @@ function ChatMessage({ msg }) {
 
       <div className="bg-[var(--bg-surface-lowest)] border border-[var(--primary)]/10 rounded-[2rem] p-6 shadow-xl relative overflow-hidden group">
         <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--primary)]/5 rounded-full -mr-16 -mt-16 blur-2xl" />
-        
+
         {msg.searching ? (
           <div className="flex flex-col gap-4">
-             <div className="flex items-center gap-3">
-               <div className="w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center">
-                 <Search size={14} className="text-[var(--primary)] animate-pulse" />
-               </div>
-               <span className="text-[13px] font-bold text-[var(--primary)] opacity-80">Scanning Reddit clusters...</span>
-             </div>
-             <div className="space-y-2">
-               <div className="h-3 bg-[var(--text-main)]/5 rounded w-full" />
-               <div className="h-3 bg-[var(--text-main)]/5 rounded w-[80%]" />
-             </div>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-[var(--primary)]/10 flex items-center justify-center">
+                <Search size={14} className="text-[var(--primary)] animate-pulse" />
+              </div>
+              <span className="text-[13px] font-bold text-[var(--primary)] opacity-80">Scanning Reddit clusters...</span>
+            </div>
+            <div className="space-y-2">
+              <div className="h-3 bg-[var(--text-main)]/5 rounded w-full" />
+              <div className="h-3 bg-[var(--text-main)]/5 rounded w-[80%]" />
+            </div>
           </div>
         ) : (
           <div className="space-y-6">
@@ -101,13 +101,13 @@ function ChatMessage({ msg }) {
                 <div className="bg-[var(--bg-surface-low)]/50 rounded-xl p-3 border border-[var(--primary)]/5">
                   <span className="text-[8px] font-black text-[var(--text-dim)] uppercase tracking-widest opacity-60">SENTIMENT</span>
                   <div className="flex items-center gap-1 mt-0.5">
-                     <span className="text-[11px] font-black text-emerald-500 uppercase">Strongly Bullish</span>
+                    <span className="text-[11px] font-black text-emerald-500 uppercase">Strongly Bullish</span>
                   </div>
                 </div>
                 <div className="bg-[var(--bg-surface-low)]/50 rounded-xl p-3 border border-[var(--primary)]/5">
                   <span className="text-[8px] font-black text-[var(--text-dim)] uppercase tracking-widest opacity-60">SIGNAL</span>
                   <div className="flex items-center gap-1 mt-0.5">
-                     <span className="text-[11px] font-black text-[var(--primary)] uppercase">+12.4% Momentum</span>
+                    <span className="text-[11px] font-black text-[var(--primary)] uppercase">+12.4% Momentum</span>
                   </div>
                 </div>
               </div>
@@ -146,7 +146,7 @@ export function AIChat({ engineReady }) {
       let contextBlock = '';
       if (hasPosts) {
         contextBlock = posts.map(p =>
-           `[r/${p.sub}] "${p.title}"\n${p.body}`
+          `[r/${p.sub}] "${p.title}"\n${p.body}`
         ).join('\n\n---\n\n');
       }
 
@@ -199,15 +199,15 @@ ${contextBlock || 'NO DATA FOUND'}`;
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--tertiary)] p-[1.5px]">
-             <div className="w-full h-full rounded-full bg-[var(--bg-surface-lowest)] flex items-center justify-center overflow-hidden border border-white/10">
-               <User size={14} className="text-[var(--text-main)]" />
-             </div>
+            <div className="w-full h-full rounded-full bg-[var(--bg-surface-lowest)] flex items-center justify-center overflow-hidden border border-white/10">
+              <User size={14} className="text-[var(--text-main)]" />
+            </div>
           </div>
           <h2 className="text-sm font-black tracking-tight text-[var(--text-main)]">AI Chat</h2>
         </div>
         <div className="flex items-center gap-2">
-           <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-dim)] opacity-40">SYSTEM READY</span>
-           <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] animate-pulse" />
+          <span className="text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-dim)] opacity-40">SYSTEM READY</span>
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)] animate-pulse" />
         </div>
       </div>
 
@@ -216,10 +216,10 @@ ${contextBlock || 'NO DATA FOUND'}`;
         {messages.length === 0 && (
           <div className="space-y-6">
             <div className="bg-[var(--bg-surface-lowest)] border border-[var(--primary)]/10 rounded-[2rem] p-6 shadow-sm">
-               <p className="text-[14px] text-[var(--text-main)] leading-relaxed font-medium">
-                 Scanning <span className="text-[var(--primary)] font-bold">Reddit clusters</span> for real-time social sentiment.
-                 What ticker or asset can I analyze for you?
-               </p>
+              <p className="text-[14px] text-[var(--text-main)] leading-relaxed font-medium">
+                Scanning <span className="text-[var(--primary)] font-bold">Reddit clusters</span> for real-time market sentiment.
+                What ticker or asset can I analyze for you?
+              </p>
             </div>
 
             <div>
@@ -240,7 +240,7 @@ ${contextBlock || 'NO DATA FOUND'}`;
             </div>
           </div>
         )}
-        
+
         <AnimatePresence>
           {messages.map((m, i) => <ChatMessage key={i} msg={m} />)}
         </AnimatePresence>

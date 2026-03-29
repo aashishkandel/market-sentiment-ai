@@ -22,7 +22,7 @@ export function WelcomeScreen({ hasStarted, modelProgress, onStart }) {
         </div>
         <h1 className="text-display-lg text-[var(--primary)] mb-2">Market Sentiment AI</h1>
         <p className="text-[var(--text-dim)] text-sm font-medium mb-10 opacity-70">
-          Real-time social sentiment, powered locally.
+          Real-time market sentiment, powered locally.
         </p>
 
         {!hasStarted ? (

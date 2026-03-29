@@ -173,7 +173,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-36 text-[var(--text-main)] overflow-x-hidden transition-colors duration-300">
-      <main className="max-w-xl mx-auto px-4 pt-5">
+      <main className="w-full max-w-xl md:max-w-3xl lg:max-w-4xl mx-auto px-4 pt-5 md:pt-10 transition-all duration-500">
         <AnimatePresence mode="wait">
           {/* EXPLORE TAB */}
           {activeTab === 'explore' && (

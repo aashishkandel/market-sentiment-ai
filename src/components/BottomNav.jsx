@@ -12,7 +12,7 @@ const NAV_ITEMS = [
 
 export function BottomNav({ activeTab, onTabChange }) {
   return (
-    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[min(92vw,400px)] h-20 bg-[var(--nav-bg)] backdrop-blur-3xl rounded-[2.5rem] border border-[var(--glass-border)] px-6 flex items-center justify-between z-50 shadow-2xl">
+    <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[min(92vw,400px)] md:w-[min(92vw,480px)] h-20 bg-[var(--nav-bg)] backdrop-blur-3xl rounded-[2.5rem] border border-[var(--glass-border)] px-6 flex items-center justify-between z-50 shadow-2xl">
       {NAV_ITEMS.map(item => {
         const active = activeTab === item.id;
         return (

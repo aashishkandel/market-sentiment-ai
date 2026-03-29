@@ -51,7 +51,7 @@ function ChatMessage({ msg }) {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
       >
-        <div className="max-w-[85%] bg-[var(--bg-surface-low)] border border-[var(--primary)]/10 px-5 py-3 rounded-[1.75rem] rounded-tr-sm shadow-md">
+        <div className="max-w-[85%] md:max-w-[70%] lg:max-w-[60%] bg-[var(--bg-surface-low)] border border-[var(--primary)]/10 px-5 py-3 rounded-[1.75rem] rounded-tr-sm shadow-md">
           <p className="text-[14px] text-[var(--text-main)] leading-relaxed font-medium">
             {msg.content}
           </p>

@@ -1,7 +1,5 @@
 const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-export const MODEL_ID = true
-  ? 'Qwen2-0.5B-Instruct-q4f16_1-MLC'
-  : 'Phi-3.5-mini-instruct-q4f16_1-MLC'; //TODO: change this later
+export const MODEL_ID = 'Qwen2-0.5B-Instruct-q4f16_1-MLC'; //TODO: change this later
 
 export const MODEL_NAME = isMobile ? 'Qwen2-0.5B' : 'Phi-3.5-mini';
 

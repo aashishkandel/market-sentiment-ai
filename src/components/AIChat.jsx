@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, RefreshCw, Search, TrendingUp, User, BarChart3, Activity } from 'lucide-react';
 import { streamCompletion } from '../utils/engine';

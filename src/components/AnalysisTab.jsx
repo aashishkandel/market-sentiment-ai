@@ -1,17 +1,12 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+
 import {
-  Search,
   Heart,
   Zap,
-  TrendingUp,
   Rocket,
   MessageSquare,
-  ChevronRight,
-  BarChart3,
-  ArrowUpRight
+  ChevronRight
 } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis } from 'recharts';
 import { TrendChart } from './TrendChart';
 import { SentimentGauge } from './SentimentGauge';
 
@@ -26,8 +21,7 @@ const CHART_DATA = [
 ];
 
 
-export const AnalysisTab = ({ ticker, sentiment, analysis, articles, refreshKey }) => {
-  const displayTicker = ticker || "Curated Market";
+export const AnalysisTab = ({ ticker, sentiment, analysis, refreshKey }) => {
   const displayScore = sentiment?.score ?? 50;
   const displayLabel = sentiment?.label || "Neutral";
   const displayTitle = sentiment?.label === 'Bullish' ? "Strong Bull" :

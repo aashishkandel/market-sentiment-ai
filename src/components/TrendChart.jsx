@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import {
   XAxis,
@@ -31,12 +32,18 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export function TrendChart({ ticker, refreshKey }) {
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!!ticker);
 
   useEffect(() => {
-    if (!ticker) { setLoading(false); return; }
+    let isMounted = true;
+    if (!ticker) { 
+      return; 
+    }
+    
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     getSentimentHistory(ticker).then((history) => {
+      if (!isMounted) return;
       const chartData = history.map((h) => ({
         date: h.date.slice(5), // MM-DD
         score: h.score,
@@ -45,6 +52,10 @@ export function TrendChart({ ticker, refreshKey }) {
       setData(chartData);
       setLoading(false);
     });
+
+    return () => {
+      isMounted = false;
+    };
   }, [ticker, refreshKey]);
 
   const latest = data[data.length - 1];

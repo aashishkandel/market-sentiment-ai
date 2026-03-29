@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 
 function polarToCartesian(cx, cy, r, angleDeg) {
@@ -15,7 +16,7 @@ function arcPath(cx, cy, r, startAngle, endAngle) {
   return `M ${start.x} ${start.y} A ${r} ${r} 0 ${large} 1 ${end.x} ${end.y}`;
 }
 
-export function SentimentGauge({ score = null, label = 'Calculating...', colorOverride, size = 180 }) {
+export function SentimentGauge({ score = null, label = 'Calculating...', size = 180 }) {
   const GAUGE_SIZE = size;
   const STROKE = size / 22; // Scale stroke with size
   const R = (GAUGE_SIZE - STROKE) / 2;
@@ -25,9 +26,6 @@ export function SentimentGauge({ score = null, label = 'Calculating...', colorOv
   const hasScore = score !== null;
   const clampedScore = hasScore ? Math.max(0, Math.min(100, score)) : 0;
   const fillArc = (clampedScore / 100) * CIRCUMFERENCE;
-
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const primaryShadow = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
 
   return (
     <div className="flex flex-col items-center select-none relative pt-1">

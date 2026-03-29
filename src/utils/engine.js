@@ -1,7 +1,17 @@
-const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-export const MODEL_ID = 'Qwen2-0.5B-Instruct-q4f16_1-MLC'; //TODO: change this later
+export function getRecommendedModel() {
+  const ramInfo = !!navigator.deviceMemory ? navigator.deviceMemory : null;
+  if (ramInfo) {
+    if (ramInfo >= 8) return 'Llama-3.2-3B-Instruct-q4f16_1-MLC';
+    if (ramInfo >= 4) return 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
+    return 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC';
+  }
+  
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  return isMobile ? 'Llama-3.2-1B-Instruct-q4f16_1-MLC' : 'Llama-3.2-3B-Instruct-q4f16_1-MLC';
+}
 
-export const MODEL_NAME = isMobile ? 'Qwen2-0.5B' : 'Phi-3.5-mini';
+export const MODEL_ID = getRecommendedModel();
+export const MODEL_NAME = MODEL_ID.split('-Instruct')[0];
 
 let engine = null;
 let loadingPromise = null;

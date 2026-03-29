@@ -57,8 +57,8 @@ export default function App() {
         
         let fullText = '';
         await streamCompletion([
-          { role: 'system', content: 'You are a global market strategist. Format: Sentiment Score: (0-100) | Verdict: Bullish/Neutral/Bearish | Analysis: (2-3 sentences).' },
-          { role: 'user', content: `Summarize global vibe:\n\n${ctx}` }
+          { role: 'system', content: 'You are an elite quantitative global market strategist. Analyze the provided news context and determine the macroeconomic sentiment. Ignore irrelevant noise.\nFormat EXACTLY as:\nSentiment Score: [0-100]\nVerdict: [Bullish/Neutral/Bearish]\nAnalysis: [2-3 sentences of sharp, data-driven macroeconomic insight].' },
+          { role: 'user', content: `Summarize the global market vibe strictly based on the following data:\n\n${ctx}` }
         ], chunk => {
           fullText += chunk;
           setGlobalAnalysis(fullText);
@@ -138,8 +138,8 @@ export default function App() {
       let fullText = '';
 
       await streamCompletion([
-        { role: 'system', content: 'You are a concise financial strategist. Format: Sentiment Score: (0-100) | Verdict: Bullish/Neutral/Bearish | Analysis: (2–3 sentences max).' },
-        { role: 'user', content: `Analyse current sentiment for "${query}" using this news context:\n\n${ctx}` }
+        { role: 'system', content: 'You are a highly accurate financial sentiment analyst. Analyze the provided news context for the requested asset. Do not hallucinate. If context is empty/irrelevant, output Neutral.\nFormat EXACTLY as:\nSentiment Score: [0-100]\nVerdict: [Bullish/Neutral/Bearish]\nAnalysis: [2-3 sentences of sharp, evidence-based insight].' },
+        { role: 'user', content: `Analyze the current sentiment for "${query}" strictly using this news context:\n\n${ctx}` }
       ], chunk => {
         fullText += chunk;
         setAnalysis(fullText);

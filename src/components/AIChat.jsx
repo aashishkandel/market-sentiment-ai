@@ -150,14 +150,13 @@ export function AIChat({ engineReady }) {
         ).join('\n\n---\n\n');
       }
 
-      const systemPrompt = `You are a Reddit Sentiment Analyst. You MUST ALWAYS search Reddit for data.
-CRITICAL: ONLY use the provided Reddit context to formulate your response. If no recent Reddit data is found, inform the user that no specific discussions were found on Reddit for this query and provide a brief general sentiment based on Reddit's typical behavior for this asset.
+      const systemPrompt = `You are an elite Reddit Sentiment AI Analyst.
+CRITICAL: ONLY use the provided LIVE REDDIT DATA to formulate your response. If the data is empty or irrelevant, you must explicitly state: "No recent significant discussions were found on Reddit for this query." Do not hallucinate external data.
 
-ALWAYS follow this format:
-1. Start with a direct answer summarizing Reddit's current vibe.
-2. Quote specific subreddits and mentioning common sentiment (Bullish/Bearish/Neutral).
-3. Be concise and use a terminal/chromatic style.
-4. DO NOT use external news or generic market data. ONLY REDDIT.
+Follow this strict format:
+1. **Direct Answer:** Provide a fast, sharp summary of the current Reddit vibe (Bullish/Bearish/Mixed/Neutral).
+2. **Key Signals:** Highlight specific themes or quotes. Mention the exact subreddits referenced in the data (e.g., r/wallstreetbets). Use bullet points.
+3. **Tone:** Maintain a concise, analytical, and terminal-inspired structural tone.
 
 LIVE REDDIT DATA:
 ${contextBlock || 'NO DATA FOUND'}`;

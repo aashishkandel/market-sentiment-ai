@@ -16,11 +16,14 @@ function NewsItem({ article, index }) {
   const cfg = SOURCE_CONFIG[article.source] || { color: 'var(--text-dim)', icon: '📰', label: article.source };
 
   return (
-    <motion.div
+    <motion.a
+      href={article.url || '#'}
+      target="_blank"
+      rel="noopener noreferrer"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="bg-[var(--bg-surface-lowest)] rounded-[2rem] p-6 mb-4 shadow-lg border border-[var(--text-main)]/5"
+      className="block bg-[var(--bg-surface-lowest)] rounded-[2rem] p-6 mb-4 shadow-lg border border-[var(--text-main)]/5 cursor-pointer hover:bg-[var(--bg-surface-low)] transition-colors"
     >
       <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
@@ -55,7 +58,7 @@ function NewsItem({ article, index }) {
           <span className="text-xs font-bold">428</span>
         </div>
       </div>
-    </motion.div>
+    </motion.a>
   );
 }
 
